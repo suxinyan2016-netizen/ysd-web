@@ -10,7 +10,7 @@
       <div style="display:flex; align-items:center; gap:8px">
         <span>运单号：</span>
         <span v-if="paidBy === 0"><strong>{{ editablePackageNo }}</strong></span>
-        <el-input v-else v-model="editablePackageNo" placeholder="请输入运单号" style="width:160px" />
+        <el-input v-else v-model="editablePackageNo" placeholder="请输入运单号" :style="{ width: paidBy === 0 ? '160px' : '200px' }" />
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex:1">
         <span>收件人：</span>
@@ -18,7 +18,7 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex:2">
         <span>收件地址：</span>
-        <el-input v-model="editableReceiverAddress" placeholder="请输入收件地址" style="width:400px" />
+        <el-input v-model="editableReceiverAddress" placeholder="请输入收件地址" :style="{ width: paidBy === 0 ? '400px' : '360px' }" />
       </div>
       <div style="display:flex; align-items:center; gap:8px; width:200px">
         <span>购买标签费用：</span>
@@ -92,6 +92,7 @@
         <div class="blue-divider"></div>
         <div class="button-wrapper">
           <el-button @click="close">取消</el-button>
+          <el-button type="warning" @click="exportPackingList">导出装箱单 (Packing List)</el-button>
           <el-button type="primary" @click="onConfirm">确认寄出</el-button>
         </div>
       </div>
@@ -107,6 +108,8 @@ import { ElMessage } from 'element-plus'
 import { updateApi as updateItemApi } from '@/api/item'
 import { updateApi as updateParcelApi } from '@/api/parcel'
 import { useUser } from '@/composables/useUser'
+import ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
@@ -277,6 +280,43 @@ const getItemStatusLabel = (status) => {
 }
 
 const close = () => { visible.value = false }
+
+const exportPackingList = async () => {
+  const workbook = new ExcelJS.Workbook()
+  const ws = workbook.addWorksheet('Packing List')
+
+  ws.addRow(['Packing List'])
+  ws.addRow(['No:', editablePackageNo.value || props.parcel?.packageNo || ''])
+  ws.addRow([])
+  ws.addRow(['SN', 'ItemNo', 'ItemName', 'Qty', 'Owner', 'TestResult'])
+
+  items.value.forEach((it, idx) => {
+    ws.addRow([
+      idx + 1,
+      it.itemNo ?? '',
+      it.sellerPart ?? '',
+      it.qty ?? '',
+      (it.owner && String(it.owner).trim() !== '') ? it.owner : (getUserName(it.ownerId) || '-'),
+      it.testResult ?? ''
+    ])
+  })
+
+  // A列宽度减半，B、C、E、F 列加宽，D列宽度减半
+  ws.getColumn(1).width = 4
+  ws.getColumn(4).width = 4
+  ;[2, 3, 5, 6].forEach(col => { ws.getColumn(col).width = 20 })
+
+  // 第4行起（表头+数据）加边框
+  const thin = { style: 'thin', color: { argb: 'FF000000' } }
+  const border = { top: thin, left: thin, bottom: thin, right: thin }
+  for (let r = 4; r <= ws.rowCount; r++) {
+    ws.getRow(r).eachCell({ includeEmpty: true }, (cell) => { cell.border = border })
+  }
+
+  const no = editablePackageNo.value || props.parcel?.packageNo || 'parcel'
+  const buffer = await workbook.xlsx.writeBuffer()
+  saveAs(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `PackingList_${no}.xlsx`)
+}
 
 const onConfirm = async () => {
   if (!items.value || items.value.length === 0) { visible.value = false; emit('saved'); return }
