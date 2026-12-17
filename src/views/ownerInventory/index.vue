@@ -25,7 +25,7 @@
           <el-option :label="$t('menu.item.statuses.sent')" :value="2" />
           <el-option :label="$t('menu.item.statuses.exception')" :value="9" />
         </el-select>
-        <el-select v-model="q.ispaid" :placeholder="$t('menu.item.fields.isPaid')" clearable style="width:110px">
+        <el-select v-model="q.isPaid" :placeholder="$t('menu.item.fields.isPaid')" clearable style="width:110px">
           <el-option :label="$t('menu.item.paidStatus.all')" :value="''" />
           <el-option :label="$t('menu.item.paidStatus.unpaid')" :value="0" />
           <el-option :label="$t('menu.item.paidStatus.paid')" :value="1" />
@@ -120,7 +120,7 @@
       <div>{{ $t('menu.item.dialogs.currentQty') }}: {{ splitInfo.qty }}</div>
       <el-form>
         <el-form-item :label="$t('menu.item.dialogs.splitQty')">
-          <el-input-number v-model="splitInfo.splitQty" :min="1" :max="splitInfo.qty-1" :precision="0" style="width:100%" />
+          <el-input-number :key="splitInfo.itemId" v-model="splitInfo.splitQty" :min="1" :max="splitInfo.qty-1" :precision="0" style="width:100%" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -362,9 +362,9 @@
           <el-table-column :label="$t('menu.item.fields.totalFee')" width="120" align="right">
             <template #default="{row}"><div style="text-align:right;font-weight:600">{{ formatFee(computeTotalFee(row)) }}</div></template>
           </el-table-column>
-          <el-table-column prop="ispaid" :label="$t('menu.item.fields.isPaid')" width="100">
+          <el-table-column prop="isPaid" :label="$t('menu.item.fields.isPaid')" width="100">
             <template #default="{row}">
-              <span :style="{ color: row.ispaid === 1 ? 'red' : '' }">{{ row.ispaid === 1 ? $t('menu.item.paidStatus.paid') : (row.ispaid === 0 ? $t('menu.item.paidStatus.unpaid') : '') }}</span>
+              <span :style="{ color: row.isPaid === 1 ? 'red' : '' }">{{ row.isPaid === 1 ? $t('menu.item.paidStatus.paid') : (row.isPaid === 0 ? $t('menu.item.paidStatus.unpaid') : '') }}</span>
             </template>
           </el-table-column>
         </el-table>
@@ -427,7 +427,7 @@ const canOperateItem = (row) => {
 // hide edit / add-to-parcel for items that are already sent and paid
 const hideEditAndAdd = (row) => {
   if (!row) return false
-  return row.itemStatus === 2 && (row.ispaid === 1 || row.ispaid === '1')
+  return row.itemStatus === 2 && (row.isPaid === 1 || row.isPaid === '1')
 }
 
 const {
@@ -443,7 +443,7 @@ const {
   onCurrentChange,
   computeStocklife
 } = useItemsList({
-  initialQ: { itemNo: '', sellerPart: '', mfrPart: '', ispaid: '', itemStatus: 1, keeperId: null, receivePackageNo: '', sendPackageNo: '', minStocklife: null, dictId: '', isConsigned: '', needTest: '', needRepair: '', isGood: '', needChangeLabel: '' },
+  initialQ: { itemNo: '', sellerPart: '', mfrPart: '', isPaid: '', itemStatus: 1, keeperId: null, receivePackageNo: '', sendPackageNo: '', minStocklife: null, dictId: '', isConsigned: '', needTest: '', needRepair: '', isGood: '', needChangeLabel: '' },
   getFixedParams: () => ({ ownerId: currentUser.value.userId })
 })
 
@@ -603,8 +603,14 @@ const handleParcelSave = async () => {
         }))
       : []
 
+    // split items: existing items (with itemId) will be updated via PUT /items;
+    // new items (no itemId) are sent in itemList so backend inserts them
+    const existingItems = itemsForUpdate.filter(it => it.itemId && it.itemId !== -1)
+    const newItems = itemsForUpdate.filter(it => !it.itemId || it.itemId === -1)
+
     if (p.packageType === 3) delete p.itemList
-    else if (itemsForUpdate.length > 0) p.itemList = itemsForUpdate
+    else if (newItems.length > 0) p.itemList = newItems
+    else delete p.itemList
 
     // If user provided a packageNo, check whether such parcel already exists
     if (p.packageNo) {
@@ -617,9 +623,9 @@ const handleParcelSave = async () => {
             await ElMessageBox.confirm(t('actions.confirmAddToParcel', { packageNo: p.packageNo }), t('common.deleteConfirmTitle'), { confirmButtonText: t('confirm'), cancelButtonText: t('cancel'), type: 'warning' })
             // User confirmed: do NOT create a new parcel, only update items to reference existing parcel
             const parcelId = existingParcel.parcelId || existingParcel.id || existingParcel
-            if (itemsForUpdate.length > 0) {
+            if (existingItems.length > 0) {
               try {
-                await Promise.all(itemsForUpdate.map(it => updateApi({
+                await Promise.all(existingItems.map(it => updateApi({
                   itemId: it.itemId,
                   sendParcelId: parcelId,
                   sendDate: getToday(),
@@ -657,9 +663,9 @@ const handleParcelSave = async () => {
     if (res && res.code === 1) {
       ElMessage.success('Parcel created')
       const parcelId = res.data?.parcelId || res.data?.id || res.data
-      if (parcelObj.value.packageType === 3 && parcelId && itemsForUpdate.length > 0) {
+      if (parcelId && existingItems.length > 0) {
         try {
-          await Promise.all(itemsForUpdate.map(it => updateApi({
+          await Promise.all(existingItems.map(it => updateApi({
             itemId: it.itemId,
             sendParcelId: parcelId,
             sendDate: getToday(),
@@ -919,7 +925,7 @@ const confirmCheckout = async () => {
   const items = checkoutItems.value || []
   if (!items.length) { ElMessage.info('No items to checkout'); return }
   try {
-    const resArr = await Promise.all(items.map(it => updateApi({ itemId: it.itemId, ispaid: 1, paymentDate: getToday() })))
+    const resArr = await Promise.all(items.map(it => updateApi({ itemId: it.itemId, isPaid: 1, paymentDate: getToday() })))
     const failed = resArr.some(r => !(r && r.code === 1))
     if (failed) { ElMessage.error('Some items failed to update'); return }
     ElMessage.success('Checkout successful')
@@ -1007,7 +1013,7 @@ const confirmSplit = async () => {
     delete copy.keepFee
     delete copy.packingFee
     delete copy.otherFee
-    delete copy.ispaid
+    delete copy.isPaid
     delete copy.feeRemarks
     delete copy.paymentDate
     // set qty to splitQty
@@ -1024,8 +1030,7 @@ const confirmSplit = async () => {
     copy.commissionModel = orig.commissionModel
     copy.commissionSet = orig.commissionSet
     copy.market = orig.market
-    // ensure isPaid/ispaid default to 0 when creating split item
-    if (copy.ispaid == null) copy.ispaid = 0
+    // ensure isPaid default to 0 when creating split item
     if (copy.isPaid == null) copy.isPaid = 0
     // now call addApi
     const addRes = await addApi(copy)

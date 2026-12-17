@@ -155,9 +155,7 @@ export function useParcel(searchParams, currentPage, pageSize, currentUser) {
     // If paidBy is explicitly 0 (no payer), do not include isPaid in the payload
     const paidByVal = saveData.paidBy ?? saveData.paidby ?? 0
     if (Number(paidByVal) === 0) {
-      // remove both camelCase and lowercase variants to be safe
       if (Object.prototype.hasOwnProperty.call(saveData, 'isPaid')) delete saveData.isPaid
-      if (Object.prototype.hasOwnProperty.call(saveData, 'ispaid')) delete saveData.ispaid
     }
 
     if (parcelData.parcelId) {

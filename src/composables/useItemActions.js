@@ -26,7 +26,7 @@ export function useItemActions(options = {}) {
 
   const preparePayload = (data) => {
     const payload = { ...data }
-    payload.ispaid = data.isPaid == null ? 0 : data.isPaid
+    payload.isPaid = data.isPaid == null ? 0 : data.isPaid
     payload.isUnpacked = data.isUnpacked == null ? 0 : data.isUnpacked
     payload.ownerId = currentUser.value.userId || payload.ownerId
     return payload
@@ -54,7 +54,7 @@ export function useItemActions(options = {}) {
       if (res && res.code === 1) {
         const d = res.data || res
         editing.value = { ...d }
-        editing.value.isPaid = d.ispaid == null ? 0 : d.ispaid
+        editing.value.isPaid = d.isPaid == null ? 0 : d.isPaid
         editing.value.isGood = d.isGood == null ? 1 : d.isGood
         editing.value.isUnpacked = d.isUnpacked == null ? 0 : d.isUnpacked
         editing.value.ownerId = d.ownerId || currentUser.value.userId || null

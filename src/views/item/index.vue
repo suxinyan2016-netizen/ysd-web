@@ -26,7 +26,7 @@
           <el-option :label="$t('menu.item.statuses.exception')" :value="9" />
         </el-select>
         <el-input v-model="q.minStocklife" :placeholder="$t('menu.item.fields.stocklife') + '>'" type="number" style="width:140px" />
-        <el-select v-model="q.ispaid" :placeholder="$t('menu.item.fields.isPaid')" clearable style="width:120px">
+        <el-select v-model="q.isPaid" :placeholder="$t('menu.item.fields.isPaid')" clearable style="width:120px">
           <el-option :label="$t('menu.item.paidStatus.all')" :value="''" />
           <el-option :label="$t('menu.item.paidStatus.unpaid')" :value="0" />
           <el-option :label="$t('menu.item.paidStatus.paid')" :value="1" />
@@ -180,7 +180,7 @@ const {
   onSizeChange,
   onCurrentChange,
   computeStocklife
-} = useItemsList({ initialQ: { itemNo: '', sellerPart: '', mfrPart: '', ispaid: '', ownerId: null, keeperId: null, itemStatus: 1, minStocklife: null, dictId: '', isConsigned: '', needTest: '', needRepair: '', isGood: '' } })
+} = useItemsList({ initialQ: { itemNo: '', sellerPart: '', mfrPart: '', isPaid: '', ownerId: null, keeperId: null, itemStatus: 1, minStocklife: null, dictId: '', isConsigned: '', needTest: '', needRepair: '', isGood: '' } })
 
 // dict options for category filter
 const dictOptions = ref([])

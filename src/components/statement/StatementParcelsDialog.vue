@@ -59,7 +59,7 @@ const emit = defineEmits(['update:modelValue'])
   ;(props.items || []).forEach(it => {
     const packageNo = it.sendPackageNo || it.receivePackageNo || it.packageNo || it.PackageNo || ''
     if (!packageNo) return
-    if (!map[packageNo]) map[packageNo] = { packageNo, ownerName: it.ownerName || it.owner || '', paidBy: it.paidBy ?? it.paidby ?? 0, payerName: '', fee: 0, isPaid: it.isPaid ?? it.ispaid ?? 0 }
+    if (!map[packageNo]) map[packageNo] = { packageNo, ownerName: it.ownerName || it.owner || '', paidBy: it.paidBy ?? it.paidby ?? 0, payerName: '', fee: 0, isPaid: it.isPaid ?? 0 }
     // accumulate fees
     if (it && (it.fee !== undefined && it.fee !== null)) {
       map[packageNo].fee += Number(it.fee || 0)
@@ -69,7 +69,7 @@ const emit = defineEmits(['update:modelValue'])
     // prefer ownerName if present
     if (!map[packageNo].ownerName) map[packageNo].ownerName = it.ownerName || it.owner || ''
     // set isPaid if any item indicates paid
-    map[packageNo].isPaid = map[packageNo].isPaid || (it.isPaid ?? it.ispaid ?? 0)
+    map[packageNo].isPaid = map[packageNo].isPaid || (it.isPaid ?? 0)
     // capture sender/receiver names for payer label
     map[packageNo].senderName = map[packageNo].senderName || it.senderName || it.sender || ''
     map[packageNo].receiverName = map[packageNo].receiverName || it.receiverName || it.receiver || ''

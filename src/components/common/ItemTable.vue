@@ -101,8 +101,8 @@
         <template #default="{row}"><div style="text-align:right">{{ formatFee(Math.abs(props.computeFee ? props.computeFee(row) : computeTotalFee(row))) }}</div></template>
       </el-table-column>
 
-      <el-table-column v-if="props.columnsMode !== 'compact'" prop="ispaid" :label="$t('menu.item.fields.isPaid')" width="100">
-        <template #default="{row}"><div>{{ row.ispaid === 1 ? $t('menu.item.paidStatus.paid') : (row.ispaid === 0 ? $t('menu.item.paidStatus.unpaid') : '') }}</div></template>
+      <el-table-column v-if="props.columnsMode !== 'compact'" prop="isPaid" :label="$t('menu.item.fields.isPaid')" width="100">
+        <template #default="{row}"><div>{{ row.isPaid === 1 ? $t('menu.item.paidStatus.paid') : (row.isPaid === 0 ? $t('menu.item.paidStatus.unpaid') : '') }}</div></template>
       </el-table-column>
       <el-table-column v-if="props.columnsMode !== 'compact'" :label="$t('menu.item.fields.paymentDate')" width="140">
         <template #default="{row}">

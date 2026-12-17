@@ -60,8 +60,8 @@
         <el-table-column :label="$t('menu.statement.itemsTable.totalFee')" width="100" align="right">
           <template #default="{row}">{{ formatFee(displayTotalFee(row)) }}</template>
         </el-table-column>
-        <el-table-column prop="ispaid" :label="$t('menu.statement.itemsTable.paid')" width="80">
-          <template #default="{row}">{{ row.ispaid === 1 ? $t('menu.item.paidStatus.paid') : $t('menu.item.paidStatus.unpaid') }}</template>
+        <el-table-column prop="isPaid" :label="$t('menu.statement.itemsTable.paid')" width="80">
+          <template #default="{row}">{{ row.isPaid === 1 ? $t('menu.item.paidStatus.paid') : $t('menu.item.paidStatus.unpaid') }}</template>
         </el-table-column>
         <el-table-column :label="$t('menu.item.fields.paymentDate')" width="120">
           <template #default="{row}">{{ formatYMD(row.paymentDate) }}</template>
@@ -150,7 +150,7 @@ function exportItems() {
       commissionFee: Number(computeCommissionFee(it) || 0),
       // total fee as displayed
       totalFee: Number(displayTotalFee(it) || 0),
-      ispaid: it.ispaid,
+      isPaid: it.isPaid,
       paymentDate: formatYMD(it.paymentDate)
     }))
 

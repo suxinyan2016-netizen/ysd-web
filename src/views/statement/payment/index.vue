@@ -132,7 +132,7 @@ async function onExport() {
       packingFee: Number(it.packingFee || 0),
       otherFee: Number(it.otherFee || 0),
       TotalFee: Number(it.TotalFee || (Number(it.inspectFee||0) + Number(it.repairFee||0) + Number(it.keepFee||0) + Number(it.packingFee||0) + Number(it.otherFee||0))),
-      ispaid: it.ispaid,
+      isPaid: it.isPaid,
       paymentDate: formatYMD(it.paymentDate)
     }))
 

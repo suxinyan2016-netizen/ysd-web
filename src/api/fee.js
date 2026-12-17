@@ -25,18 +25,18 @@ export const getServiceFee = (buyerId, sellerId, isPaid) => {
   return request.get('/service-fees', { params })
 }
 
-// settle (mark paid) multiple items by updating ispaid and paymentDate
+// settle (mark paid) multiple items by updating isPaid and paymentDate
 export const settleItems = (itemIds) => {
   if (!Array.isArray(itemIds)) itemIds = [itemIds]
   const date = new Date().toISOString().slice(0,10)
-  return Promise.all(itemIds.map(id => request.put('/items', { itemId: id, ispaid: 1, paymentDate: date })))
+  return Promise.all(itemIds.map(id => request.put('/items', { itemId: id, isPaid: 1, paymentDate: date })))
 }
 
-// settle (mark paid) multiple parcels by updating ispaid and paymentDate
+// settle (mark paid) multiple parcels by updating isPaid and paymentDate
 export const settleParcels = (parcelIds) => {
   if (!Array.isArray(parcelIds)) parcelIds = [parcelIds]
   const date = new Date().toISOString().slice(0,10)
-  return Promise.all(parcelIds.map(id => request.put('/parcels', { parcelId: id, ispaid: 1, paymentDate: date })))
+  return Promise.all(parcelIds.map(id => request.put('/parcels', { parcelId: id, isPaid: 1, paymentDate: date })))
 }
 
 // settle (mark paid) multiple service fees by updating isPaid and paymentDate

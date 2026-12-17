@@ -92,7 +92,7 @@
         <template #default="scope">{{ formatFee(scope.row.otherFee) }}</template>
       </el-table-column>
       <el-table-column :label="$t('menu.item.fields.isPaid')" width="100" align="center">
-        <template #default="scope">{{ scope.row.ispaid === 1 ? $t('menu.item.paidStatus.paid') : (scope.row.ispaid === 0 ? $t('menu.item.paidStatus.unpaid') : '') }}</template>
+        <template #default="scope">{{ scope.row.isPaid === 1 ? $t('menu.item.paidStatus.paid') : (scope.row.isPaid === 0 ? $t('menu.item.paidStatus.unpaid') : '') }}</template>
       </el-table-column>
       <el-table-column :label="$t('menu.item.fields.paymentDate')" width="120" align="center">
         <template #default="scope">{{ formatYMD(scope.row.paymentDate) }}</template>
@@ -268,7 +268,7 @@ const onEdit = async (row) => {
     if (res && res.code === 1) {
       const d = res.data || res
       editing.value = { ...d }
-      editing.value.isPaid = d.ispaid == null ? 0 : d.ispaid
+      editing.value.isPaid = d.isPaid == null ? 0 : d.isPaid
       editVisible.value = true
     } else {
       ElMessage.error(t('menu.item.messages.failedToLoad') || 'Failed to load item')
@@ -316,7 +316,7 @@ const onConfirmRelabel = async (item) => {
 const onSaveEdit = async () => {
   try {
     const payload = { ...editing.value }
-    payload.ispaid = editing.value.isPaid
+    payload.isPaid = editing.value.isPaid
     const res = await updateApi(payload)
     if (res && res.code === 1) {
       ElMessage.success(t('menu.item.messages.saveSuccess') || 'Saved successfully')

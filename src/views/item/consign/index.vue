@@ -23,7 +23,7 @@
           <el-option :label="$t('menu.item.statuses.sent')" :value="2" />
           <el-option :label="$t('menu.item.statuses.exception')" :value="9" />
         </el-select>
-        <el-select v-model="q.ispaid" :placeholder="$t('menu.item.fields.isPaid')" clearable style="width:120px">
+        <el-select v-model="q.isPaid" :placeholder="$t('menu.item.fields.isPaid')" clearable style="width:120px">
           <el-option :label="$t('menu.item.paidStatus.all')" :value="''" />
           <el-option :label="$t('menu.item.paidStatus.unpaid')" :value="0" />
           <el-option :label="$t('menu.item.paidStatus.paid')" :value="1" />
@@ -142,9 +142,9 @@
           <el-table-column :label="$t('menu.item.fields.totalFee')" width="120" align="right">
             <template #default="{row}"><div style="text-align:right;font-weight:600">{{ formatFee(Math.abs(computeConsignmentTotal(row))) }}</div></template>
           </el-table-column>
-          <el-table-column prop="ispaid" :label="$t('menu.item.fields.isPaid')" width="100">
+          <el-table-column prop="isPaid" :label="$t('menu.item.fields.isPaid')" width="100">
             <template #default="{row}">
-              <span :style="{ color: row.ispaid === 1 ? 'red' : '' }">{{ row.ispaid === 1 ? $t('menu.item.paidStatus.paid') : (row.ispaid === 0 ? $t('menu.item.paidStatus.unpaid') : '') }}</span>
+              <span :style="{ color: row.isPaid === 1 ? 'red' : '' }">{{ row.isPaid === 1 ? $t('menu.item.paidStatus.paid') : (row.isPaid === 0 ? $t('menu.item.paidStatus.unpaid') : '') }}</span>
             </template>
           </el-table-column>
         </el-table>
@@ -275,7 +275,7 @@ const confirmCheckout = async () => {
   const items = checkoutItems.value || []
   if (!items.length) { ElMessage.info('No items to checkout'); return }
   try {
-    const resArr = await Promise.all(items.map(it => updateApi({ itemId: it.itemId, paymentDate: getToday(), ispaid: 1 })))
+    const resArr = await Promise.all(items.map(it => updateApi({ itemId: it.itemId, paymentDate: getToday(), isPaid: 1 })))
     const failed = resArr.some(r => !(r && r.code === 1))
     if (failed) { ElMessage.error('Some items failed to update'); return }
     ElMessage.success('Checkout successful')
@@ -302,7 +302,7 @@ const {
   onSizeChange,
   onCurrentChange,
   computeStocklife
-} = useItemsList({ initialQ: { itemNo: '', dictId: '', sellerPart: '', ownerId: '', receivePackageNo: '', sendPackageNo: '', itemStatus: 1, ispaid: '', isConsigned: 1 }, getFixedParams: () => ({ keeperId: currentUser.value.userId }) })
+} = useItemsList({ initialQ: { itemNo: '', dictId: '', sellerPart: '', ownerId: '', receivePackageNo: '', sendPackageNo: '', itemStatus: 1, isPaid: '', isConsigned: 1 }, getFixedParams: () => ({ keeperId: currentUser.value.userId }) })
 
 const dictOptions = ref([])
 const loadDictOptions = async () => {
@@ -364,7 +364,7 @@ const confirmSplit = async () => {
     delete copy.keepFee
     delete copy.packingFee
     delete copy.otherFee
-    delete copy.ispaid
+    delete copy.isPaid
     delete copy.feeRemarks
     delete copy.paymentDate
     copy.qty = info.splitQty
@@ -376,7 +376,7 @@ const confirmSplit = async () => {
     copy.commissionModel = orig.commissionModel
     copy.commissionSet = orig.commissionSet
     copy.market = orig.market
-    if (copy.ispaid == null) copy.ispaid = 0
+    if (copy.isPaid == null) copy.isPaid = 0
     if (copy.isPaid == null) copy.isPaid = 0
     const addRes = await addApi(copy)
     if (addRes && addRes.code === 1) {

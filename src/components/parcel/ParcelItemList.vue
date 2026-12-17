@@ -602,7 +602,7 @@ const preview = (url) => {
 // 判断 item 是否已结算
 const isItemPaid = (item) => {
   if (!item) return false;
-  const paid = (item.isPaid !== undefined && item.isPaid !== null) ? Number(item.isPaid) : (item.ispaid !== undefined && item.ispaid !== null ? Number(item.ispaid) : 0);
+  const paid = (item.isPaid !== undefined && item.isPaid !== null) ? Number(item.isPaid) : 0;
   return paid === 1;
 };
 
@@ -689,7 +689,7 @@ const handleRemoveItem = async (index) => {
   const item = itemList?.[index];
   if (!item) return;
 
-  const isPaid = (item.isPaid !== undefined && item.isPaid !== null) ? Number(item.isPaid) : (item.ispaid !== undefined ? Number(item.ispaid) : 0);
+  const isPaid = (item.isPaid !== undefined && item.isPaid !== null) ? Number(item.isPaid) : 0;
   if (isPaid === 1) {
     ElMessage.warning(t('menu.parcel_dialog.messages.itemPaidRemoveNotAllowed') || 'This item has been paid, cannot be removed from this parcel.');
     return;

@@ -28,7 +28,7 @@
           <el-option :label="$t('menu.item.statuses.sent')" :value="2" />
           <el-option :label="$t('menu.item.statuses.exception')" :value="9" />
         </el-select>
-        <el-select v-model="q.ispaid" :placeholder="$t('menu.item.fields.isPaid')" clearable style="width:110px">
+        <el-select v-model="q.isPaid" :placeholder="$t('menu.item.fields.isPaid')" clearable style="width:110px">
           <el-option :label="$t('menu.item.paidStatus.all')" :value="''" />
           <el-option :label="$t('menu.item.paidStatus.unpaid')" :value="0" />
           <el-option :label="$t('menu.item.paidStatus.paid')" :value="1" />
@@ -111,7 +111,7 @@
           </el-select></el-form-item></el-col>
           <el-col :span="24"><el-form-item label="检验结果"><el-input v-model="editing.iqcResult" placeholder="请输入检验结果" /></el-form-item></el-col>
           <el-col :span="24"><el-form-item :label="$t('menu.item.fields.feeRemarks')"><el-input type="textarea" v-model="editing.feeRemarks" /></el-form-item></el-col>
-          <el-col :span="12"><el-form-item :label="$t('menu.item.fields.isPaid')"><el-select v-model="editing.ispaid" :placeholder="$t('menu.item.fields.isPaid')" style="width:100%"><el-option :label="$t('menu.item.paidStatus.unpaid')" :value="0" /><el-option :label="$t('menu.item.paidStatus.paid')" :value="1" /></el-select></el-form-item></el-col>
+          <el-col :span="12"><el-form-item :label="$t('menu.item.fields.isPaid')"><el-select v-model="editing.isPaid" :placeholder="$t('menu.item.fields.isPaid')" style="width:100%"><el-option :label="$t('menu.item.paidStatus.unpaid')" :value="0" /><el-option :label="$t('menu.item.paidStatus.paid')" :value="1" /></el-select></el-form-item></el-col>
           <el-col :span="12"><el-form-item :label="$t('menu.item.fields.paymentDate')"><el-date-picker v-model="editing.paymentDate" type="date" :placeholder="$t('menu.item.placeholders.selectDate')" style="width:100%" /></el-form-item></el-col>
           <el-col :span="24"><el-form-item :label="$t('menu.item.fields.remark')"><div>{{ editing.remark }}</div></el-form-item></el-col>
         </el-row>
@@ -154,7 +154,7 @@ const {
   computeStocklife
 
 } = useItemsList({
-    initialQ: { itemNo: '', sellerPart: '', mfrPart: '', ispaid: '', ownerId: null, itemStatus: 1, minStocklife: null, dictId: '', isConsigned: '', needTest: '', needRepair: '', isGood: '' },
+    initialQ: { itemNo: '', sellerPart: '', mfrPart: '', isPaid: '', ownerId: null, itemStatus: 1, minStocklife: null, dictId: '', isConsigned: '', needTest: '', needRepair: '', isGood: '' },
   getFixedParams: () => ({ keeperId: currentUser.value.userId })
 })
 

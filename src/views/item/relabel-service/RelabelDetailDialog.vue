@@ -30,7 +30,7 @@
 
         <el-col :span="12"><el-form-item :label="$t('menu.item.fields.totalFee')"><div>{{ formatFee(totalFee) }}</div></el-form-item></el-col>
 
-        <el-col :span="12"><el-form-item :label="$t('menu.item.fields.isPaid')"><div>{{ detailData.ispaid === 1 ? $t('menu.item.paidStatus.paid') : (detailData.ispaid === 0 ? $t('menu.item.paidStatus.unpaid') : '') }}</div></el-form-item></el-col>
+        <el-col :span="12"><el-form-item :label="$t('menu.item.fields.isPaid')"><div>{{ detailData.isPaid === 1 ? $t('menu.item.paidStatus.paid') : (detailData.isPaid === 0 ? $t('menu.item.paidStatus.unpaid') : '') }}</div></el-form-item></el-col>
         <el-col :span="12"><el-form-item :label="$t('menu.item.fields.isLabelChanged')"><div>{{ detailData.isLabelChanged === 1 ? $t('menu.item.labelChangedStatus.completed') : (detailData.isLabelChanged === 0 ? $t('menu.item.labelChangedStatus.notCompleted') : '-') }}</div></el-form-item></el-col>
         <el-col :span="12"><el-form-item :label="$t('menu.item.fields.feeRemarks')"><div>{{ detailData.feeRemarks }}</div></el-form-item></el-col>
         <el-col :span="12"><el-form-item :label="$t('menu.item.fields.paymentDate')"><div>{{ detailData.paymentDate }}</div></el-form-item></el-col>
